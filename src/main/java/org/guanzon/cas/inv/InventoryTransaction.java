@@ -518,6 +518,14 @@ public class InventoryTransaction {
                     lcLocation = "2";
                 }
                 break;
+            case InvTransCons.INVENTORY_ADJUSTMENT:   //Added by Arsiela 12-01-2026
+                if(pbIsReverse){
+                    lcLocation = "3";
+                }
+                else{
+                    lcLocation = pbIsWhsexx ? "0" : "1";
+                }
+                break;
         }
         
         //add entry for the serialif(

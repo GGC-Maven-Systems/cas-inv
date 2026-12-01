@@ -48,7 +48,6 @@ import java.util.logging.Logger;
 import java.util.stream.Collectors;
 import javafx.application.Platform;
 import javax.swing.JButton;
-import net.sf.jasperreports.engine.JREmptyDataSource;
 import net.sf.jasperreports.engine.JRException;
 import net.sf.jasperreports.engine.JasperCompileManager;
 import net.sf.jasperreports.engine.JasperFillManager;
@@ -65,7 +64,6 @@ import org.guanzon.cas.inv.services.InvControllers;
 import org.guanzon.cas.inv.status.InvAdjustmentStatus;
 import org.guanzon.cas.inv.validator.InvAdjustmentValidator;
 import org.guanzon.cas.parameter.Category;
-import org.guanzon.cas.parameter.model.Model_Branch;
 import org.guanzon.cas.parameter.services.ParamControllers;
 import org.guanzon.cas.tbjhandler.TBJEntry;
 import org.guanzon.cas.tbjhandler.TBJTransaction;
@@ -88,7 +86,7 @@ public class InvAdjustment extends Transaction {
     public List<InvAdjustment> paMaster;
 
     public JSONObject InitTransaction() throws SQLException, GuanzonException {
-        SOURCE_CODE = "IAdj";
+        SOURCE_CODE = InvTransCons.INVENTORY_ADJUSTMENT;
 
         poMaster = new InvModels(poGRider).InventoryAdjustmentMaster();
         poDetail = new InvModels(poGRider).InventoryAdjustmentDetail();
@@ -509,9 +507,13 @@ public class InvAdjustment extends Transaction {
         poGRider.beginTrans("UPDATE STATUS", "ConfirmTransaction", SOURCE_CODE, Master().getTransactionNo());
 
         try {
+            //Debit - Add
+            //Credit - Deduct
             //Update Inventory On Hand
-            InventoryTransaction loTrans = new InventoryTransaction(poGRider);
-            loTrans.InventoryAdjustment((String)poMaster.getValue("sTransNox"), (Date) poMaster.getValue("dTransact"), false);
+            InventoryTransaction loCreditQty = new InventoryTransaction(poGRider);
+            InventoryTransaction loDebitQty = new InventoryTransaction(poGRider);
+            loCreditQty.InventoryAdjustment((String)poMaster.getValue("sTransNox"), (Date) poMaster.getValue("dTransact"), true);
+            loDebitQty.InventoryAdjustment((String)poMaster.getValue("sTransNox"), (Date) poMaster.getValue("dTransact"), false);
             String lsCondition  = "0";
             for (Model loDetail : paDetail) {
                 Model_Inv_Adjustment_Detail detail = (Model_Inv_Adjustment_Detail) loDetail;
@@ -534,23 +536,34 @@ public class InvAdjustment extends Transaction {
                             })
                             .collect(Collectors.toList());
                         for(Model_Inv_Adjustment_Serial loSerial : laSerial) {
-                            if(loSerial.isReverse()){ 
-                                //get the industry code of the category to prevent conflict in inv master / inventory table industry for general category as per ma'am she 11-28-2026 
-                                loTrans.addSerial(Master().Category().getIndustryCode(), loSerial.getSerialId(), false, detail.getInventoryCost(), loSerial.InventorySerial().getWarehouseId());        //(String)poMaster.getValue("sIndstCdx")
+                            if(loSerial.isReverse() && loSerial.InventorySerial().getStockId().equals(lsStockIDx)){ 
+                                String lsWareHouseId = loSerial.InventorySerial().getWarehouseId();
+                                if(checkEmpty(lsWareHouseId)){
+                                    lsWareHouseId = "";
+                                }
+                                if(detail.getCreditQuantity() > 0.00){
+                                   //get the industry code of the category to prevent conflict in inv master / inventory table industry for general category as per ma'am she 11-28-2026 
+                                    loCreditQty.addSerial(Master().Category().getIndustryCode(), loSerial.getSerialId(), false, detail.getInventoryCost(), lsWareHouseId);        
+                                } else {
+                                    //get the industry code of the category to prevent conflict in inv master / inventory table industry for general category as per ma'am she 11-28-2026 
+                                    loDebitQty.addSerial(Master().Category().getIndustryCode(), loSerial.getSerialId(), false, detail.getInventoryCost(), lsWareHouseId);     
+                                }
+                            
                             }
                         }
                     } else {
                         if(detail.getCreditQuantity() > 0.00){
                             //get the industry code of the category to prevent conflict in inv master / inventory table industry for general category as per ma'am she 11-28-2026 
-                            loTrans.addDetail(Master().Category().getIndustryCode(), detail.getStockId(), lsCondition, detail.getCreditQuantity(), 0, detail.getInventoryCost());                //(String)poMaster.getValue("sIndstCdx")
+                            loCreditQty.addDetail(Master().Category().getIndustryCode(), detail.getStockId(), lsCondition, detail.getCreditQuantity(), 0, detail.getInventoryCost());           
                         } else {
                             //get the industry code of the category to prevent conflict in inv master / inventory table industry for general category as per ma'am she 11-28-2026 
-                            loTrans.addDetail(Master().Category().getIndustryCode(), detail.getStockId(), lsCondition, detail.getDebitQuantity(), 0, detail.getInventoryCost());                //(String)poMaster.getValue("sIndstCdx")
+                            loDebitQty.addDetail(Master().Category().getIndustryCode(), detail.getStockId(), lsCondition, detail.getDebitQuantity(), 0, detail.getInventoryCost());             
                         }
                     }
                 }
             }
-            loTrans.saveTransaction();
+            loCreditQty.saveTransaction();
+            loDebitQty.saveTransaction();
 
             //Generate Journal
             poJSON = generateJournal(lsStatus);
@@ -648,9 +661,10 @@ public class InvAdjustment extends Transaction {
 
         try {
             //Update Inventory On Hand
-            //Update the inventory for this Received Purchase
-            InventoryTransaction loTrans = new InventoryTransaction(poGRider);
-            loTrans.InventoryAdjustment((String)poMaster.getValue("sTransNox"), (Date) poMaster.getValue("dTransact"), true);
+            InventoryTransaction loCreditQty = new InventoryTransaction(poGRider);
+            InventoryTransaction loDebitQty = new InventoryTransaction(poGRider);
+            loCreditQty.InventoryAdjustment((String)poMaster.getValue("sTransNox"), (Date) poMaster.getValue("dTransact"), false);
+            loDebitQty.InventoryAdjustment((String)poMaster.getValue("sTransNox"), (Date) poMaster.getValue("dTransact"), true);
             String lsCondition  = "0";
             for (Model loDetail : paDetail) {
                 Model_Inv_Adjustment_Detail detail = (Model_Inv_Adjustment_Detail) loDetail;
@@ -673,23 +687,34 @@ public class InvAdjustment extends Transaction {
                             })
                             .collect(Collectors.toList());
                         for(Model_Inv_Adjustment_Serial loSerial : laSerial) {
-                            if(loSerial.isReverse()){ 
-                                //get the industry code of the category to prevent conflict in inv master / inventory table industry for general category as per ma'am she 11-28-2026 
-                                loTrans.addSerial(Master().Category().getIndustryCode(), loSerial.getSerialId(), false, detail.getInventoryCost(), loSerial.InventorySerial().getWarehouseId()); //(String)poMaster.getValue("sIndstCdx")
+                            if(loSerial.isReverse() && loSerial.InventorySerial().getStockId().equals(lsStockIDx)){ 
+                                String lsWareHouseId = loSerial.InventorySerial().getWarehouseId();
+                                if(checkEmpty(lsWareHouseId)){
+                                    lsWareHouseId = "";
+                                }
+                                if(detail.getCreditQuantity() > 0.00){
+                                   //get the industry code of the category to prevent conflict in inv master / inventory table industry for general category as per ma'am she 11-28-2026 
+                                    loCreditQty.addSerial(Master().Category().getIndustryCode(), loSerial.getSerialId(), false, detail.getInventoryCost(), lsWareHouseId);       
+                                } else {
+                                    //get the industry code of the category to prevent conflict in inv master / inventory table industry for general category as per ma'am she 11-28-2026 
+                                    loDebitQty.addSerial(Master().Category().getIndustryCode(), loSerial.getSerialId(), false, detail.getInventoryCost(), lsWareHouseId);      
+                                }
+                            
                             }
                         }
                     } else {
                         if(detail.getCreditQuantity() > 0.00){
                             //get the industry code of the category to prevent conflict in inv master / inventory table industry for general category as per ma'am she 11-28-2026 
-                            loTrans.addDetail(Master().Category().getIndustryCode(), detail.getStockId(), lsCondition, detail.getCreditQuantity(), 0, detail.getInventoryCost()); //(String)poMaster.getValue("sIndstCdx")
+                            loCreditQty.addDetail(Master().Category().getIndustryCode(), detail.getStockId(), lsCondition, detail.getCreditQuantity(), 0, detail.getInventoryCost());              
                         } else {
                             //get the industry code of the category to prevent conflict in inv master / inventory table industry for general category as per ma'am she 11-28-2026 
-                            loTrans.addDetail(Master().Category().getIndustryCode(), detail.getStockId(), lsCondition, detail.getDebitQuantity(), 0, detail.getInventoryCost()); //(String)poMaster.getValue("sIndstCdx")
+                            loDebitQty.addDetail(Master().Category().getIndustryCode(), detail.getStockId(), lsCondition, detail.getDebitQuantity(), 0, detail.getInventoryCost());              
                         }
                     }
                 }
             }
-            loTrans.saveTransaction();
+            loCreditQty.saveTransaction();
+            loDebitQty.saveTransaction();
 
             //Generate Journal
             poJSON = generateJournal(lsStatus);
