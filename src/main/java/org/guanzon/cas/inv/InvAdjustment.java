@@ -2131,18 +2131,6 @@ public class InvAdjustment extends Transaction {
 
         try {
 
-            String jrxmlPath = System.getProperty("sys.default.path.config");
-            if(fbIsSummary){
-                jrxmlPath = jrxmlPath + "/Reports/InventoryAdjustmentSummary.jrxml";
-            } else {
-                jrxmlPath = jrxmlPath + "/Reports/InventoryAdjustmentDetail.jrxml";
-            }
-
-
-            JasperReport jasperReport = JasperCompileManager.compileReport(jrxmlPath);
-            String lsWatermarkPath = System.getProperty("sys.default.path.config") + "/Reports/images/";
-            JasperPrint finalPrint = null;
-
             // ---------------------------------------------
             // Parameters
             // ---------------------------------------------
@@ -2186,47 +2174,57 @@ public class InvAdjustment extends Transaction {
                 dataSource = new JRMapCollectionDataSource(detail);
             }
             
+            if(pbWithUI){
             // ---------------------------------------------
             // Generate JasperPrint
             // ---------------------------------------------
+                String jrxmlPath = System.getProperty("sys.default.path.config");
+                if(fbIsSummary){
+                    jrxmlPath = jrxmlPath + "/Reports/InventoryAdjustmentSummary.jrxml";
+                } else {
+                    jrxmlPath = jrxmlPath + "/Reports/InventoryAdjustmentDetail.jrxml";
+                }
 
-            JasperPrint currentPrint =
-                    JasperFillManager.fillReport(
-                            jasperReport,
-                            parameters,
-                            dataSource
+
+                JasperReport jasperReport = JasperCompileManager.compileReport(jrxmlPath);
+                JasperPrint finalPrint = null;
+                JasperPrint currentPrint =
+                        JasperFillManager.fillReport(
+                                jasperReport,
+                                parameters,
+                                dataSource
+                        );
+
+    //             ---------------------------------------------
+    //             Combine reports
+    //             ---------------------------------------------
+
+                if (finalPrint == null) {
+                    finalPrint = currentPrint;
+                } else {
+
+                    finalPrint.getPages().addAll(
+                            currentPrint.getPages()
                     );
-            
-//             ---------------------------------------------
-//             Combine reports
-//             ---------------------------------------------
+                }
 
-            if (finalPrint == null) {
-                finalPrint = currentPrint;
-            } else {
+                // ---------------------------------------------
+                // Display final report
+                // ---------------------------------------------
 
-                finalPrint.getPages().addAll(
-                        currentPrint.getPages()
-                );
-            }
-
-            // ---------------------------------------------
-            // Display final report
-            // ---------------------------------------------
-
-            if (finalPrint != null) {
-                CustomJasperViewer viewer = new CustomJasperViewer(finalPrint);
-                viewer.setVisible(true);
-                viewer.addWindowListener(
-                        new WindowAdapter() {
-                            @Override
-                            public void windowClosed(WindowEvent e) {
-                                proceedAfterViewerClosed();
+                if (finalPrint != null) {
+                    CustomJasperViewer viewer = new CustomJasperViewer(finalPrint);
+                    viewer.setVisible(true);
+                    viewer.addWindowListener(
+                            new WindowAdapter() {
+                                @Override
+                                public void windowClosed(WindowEvent e) {
+                                    proceedAfterViewerClosed();
+                                }
                             }
-                        }
-                );
+                    );
+                }
             }
-
         } catch (JRException | SQLException | GuanzonException ex) {
             poJSON.put("result", "error");
             poJSON.put("message","Transaction print aborted!");
@@ -2532,44 +2530,44 @@ public class InvAdjustment extends Transaction {
         rows.add(row);
     }
     
-    public JSONObject getUpdateStatusBy(String fsStatus) throws SQLException, GuanzonException {
-        String lsUpdateBy = "";
-        String lsDate = "";
-        String lsSQL = "SELECT b.sModified,b.dModified FROM "+Master().getTable()+" a "
-                + " LEFT JOIN Transaction_Status_History b ON b.sSourceNo = a.sTransNox AND b.sTableNme = "+ SQLUtil.toSQL(Master().getTable())
-                + " AND b.cRefrStat = "+ SQLUtil.toSQL(fsStatus) ;
-        lsSQL = MiscUtil.addCondition(lsSQL, " a.sTransNox = " + SQLUtil.toSQL(Master().getTransactionNo())) ;
-        lsSQL = lsSQL + " ORDER BY b.dModified DESC ";
-        System.out.println("Execute SQL STATUS : "+fsStatus+" : " + lsSQL);
-        ResultSet loRS = poGRider.executeQuery(lsSQL);
-        try {
-            if (MiscUtil.RecordCount(loRS) > 0L) {
-                if (loRS.next()) {
-                    if(loRS.getString("sModified") != null && !"".equals(loRS.getString("sModified"))){
-                        if(loRS.getString("sModified").length() > 10){
-                            lsUpdateBy = getSysUser(poGRider.Decrypt(loRS.getString("sModified")),false);
-                        } else {
-                            lsUpdateBy = getSysUser(loRS.getString("sModified"),false);
-                        }
-                        // Get the LocalDateTime from your result set
-                        LocalDateTime dModified = loRS.getObject("dModified", LocalDateTime.class);
-                        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MM-dd-yyyy HH:mm:ss");
-                        lsDate =  dModified.format(formatter);
-                    }
-                }
-            }
-            MiscUtil.close(loRS);
-        } catch (SQLException e) {
-            poJSON.put("result", "error");
-            poJSON.put("message", e.getMessage());
-            return poJSON;
-        }
-
-        poJSON.put("result", "success");
-        poJSON.put("sUpdateByx", lsUpdateBy);
-        poJSON.put("sUpdateDte", lsDate);
-        return poJSON;
-    }
+//    public JSONObject getUpdateStatusBy(String fsStatus) throws SQLException, GuanzonException {
+//        String lsUpdateBy = "";
+//        String lsDate = "";
+//        String lsSQL = "SELECT b.sModified,b.dModified FROM "+Master().getTable()+" a "
+//                + " LEFT JOIN Transaction_Status_History b ON b.sSourceNo = a.sTransNox AND b.sTableNme = "+ SQLUtil.toSQL(Master().getTable())
+//                + " AND b.cRefrStat = "+ SQLUtil.toSQL(fsStatus) ;
+//        lsSQL = MiscUtil.addCondition(lsSQL, " a.sTransNox = " + SQLUtil.toSQL(Master().getTransactionNo())) ;
+//        lsSQL = lsSQL + " ORDER BY b.dModified DESC ";
+//        System.out.println("Execute SQL STATUS : "+fsStatus+" : " + lsSQL);
+//        ResultSet loRS = poGRider.executeQuery(lsSQL);
+//        try {
+//            if (MiscUtil.RecordCount(loRS) > 0L) {
+//                if (loRS.next()) {
+//                    if(loRS.getString("sModified") != null && !"".equals(loRS.getString("sModified"))){
+//                        if(loRS.getString("sModified").length() > 10){
+//                            lsUpdateBy = getSysUser(poGRider.Decrypt(loRS.getString("sModified")),false);
+//                        } else {
+//                            lsUpdateBy = getSysUser(loRS.getString("sModified"),false);
+//                        }
+//                        // Get the LocalDateTime from your result set
+//                        LocalDateTime dModified = loRS.getObject("dModified", LocalDateTime.class);
+//                        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MM-dd-yyyy HH:mm:ss");
+//                        lsDate =  dModified.format(formatter);
+//                    }
+//                }
+//            }
+//            MiscUtil.close(loRS);
+//        } catch (SQLException e) {
+//            poJSON.put("result", "error");
+//            poJSON.put("message", e.getMessage());
+//            return poJSON;
+//        }
+//
+//        poJSON.put("result", "success");
+//        poJSON.put("sUpdateByx", lsUpdateBy);
+//        poJSON.put("sUpdateDte", lsDate);
+//        return poJSON;
+//    }
 
     protected CachedRowSet getStatusHistoryTest() throws SQLException {
         String lsSQL = "SELECT  a.sTableNme, a.sSourceNo, a.sRemarksx, a.cRefrStat cTranStat, IFNULL(c.sCompnyNm, '-') xModified, IFNULL(e.sCompnyNm, '-') xApproved, a.dModified, a.dApproved, a.sModified, a.sApproved " +

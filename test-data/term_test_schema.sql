@@ -1,0 +1,16 @@
+DROP TABLE IF EXISTS `term`;
+
+CREATE TABLE `term` (
+  `sTermCode` CHAR(7) NOT NULL,
+  `sDescript` CHAR(32) NOT NULL,
+  `cCoverage` CHAR(1) DEFAULT NULL,
+  `nTermValx` SMALLINT DEFAULT NULL,
+  `nDiscDays` SMALLINT DEFAULT NULL,
+  `nDiscount` DECIMAL(4,2) DEFAULT NULL,
+  `cRecdStat` CHAR(1) DEFAULT '1',
+  `sModified` CHAR(32) DEFAULT NULL,
+  `dModified` DATETIME DEFAULT NULL,
+  `dTimeStmp` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`sTermCode`)
+);
+
