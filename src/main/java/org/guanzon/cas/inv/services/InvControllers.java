@@ -87,6 +87,7 @@ public class InvControllers {
         poInvAdjustment.setApplicationDriver(poGRider);
         poInvAdjustment.setBranchCode(poGRider.getBranchCode());
         poInvAdjustment.setWithParent(false);
+        poInvAdjustment.setVerifyEntryNo(true);
         poInvAdjustment.setLogWrapper(poLogWrapper);
         return poInvAdjustment;
     }

@@ -96,6 +96,14 @@ public class Model_Inv_Adjustment_Master extends Model {
     public Date getTransactionDate() {
         return (Date) getValue("dTransact");
     }
+    
+    public JSONObject setEntryNo(int entryNo) {
+        return setValue("nEntryNox", entryNo);
+    }
+
+    public int getEntryNo() {
+        return (int) getValue("nEntryNox");
+    }
 
     public JSONObject setReferenceNo(String referenceNo) {
         return setValue("sReferNox", referenceNo);
