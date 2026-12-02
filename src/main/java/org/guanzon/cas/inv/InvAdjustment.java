@@ -1344,7 +1344,7 @@ public class InvAdjustment extends Transaction {
         if (!isJSONSuccess(poJSON)) {
             return poJSON;
         }
-
+        
         Iterator<Model> detail = Detail().iterator();
         while (detail.hasNext()) {
             Model item = detail.next(); // Store the item before checking conditions
@@ -1388,10 +1388,19 @@ public class InvAdjustment extends Transaction {
             return poJSON;
         }
 
+        boolean lbHasDetail = false;
         for (int lnCtr = 0; lnCtr < getDetailCount(); lnCtr++) {
             Detail(lnCtr).setTransactionNo(Master().getTransactionNo());
             Detail(lnCtr).setEntryNo(lnCtr+1);
             Detail(lnCtr).setModifiedDate(poGRider.getServerDate());
+            if(Detail(lnCtr).isReverse()){
+                lbHasDetail = true;
+            }
+        }
+        
+        if (!lbHasDetail) {
+            poJSON = setJSON("error", "No record detail to be save.");
+            return poJSON;
         }
         
         Iterator<Model_Inv_Adjustment_Serial> serial = SerialList().iterator();
@@ -1593,9 +1602,9 @@ public class InvAdjustment extends Transaction {
                     "         THEN 'OPEN'    " +
                     "         WHEN a.cTranStat = '1'    " +
                     "         THEN 'CONFIRMED'    " +
-                    "         WHEN a.cTranStat = '2'    " +
-                    "         THEN 'CANCELLED'    " +
-                    "         WHEN a.cTranStat = '3'    " +
+//                    "         WHEN a.cTranStat = '2'    " +
+//                    "         THEN 'CANCELLED'    " +
+                    "         WHEN a.cTranStat = '4'    " +
                     "         THEN 'VOIDED'    " +
                     "         ELSE 'UNKNOWN'   " +
                     "     END AS xTranStat    " +
