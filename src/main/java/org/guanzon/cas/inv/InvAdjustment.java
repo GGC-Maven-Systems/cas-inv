@@ -2278,7 +2278,7 @@ public class InvAdjustment extends Transaction {
             } else {
                 if (pbIsPrinted) {
                     ShowMessageFX.Information(null, "Computerized Accounting System",
-                            "Vehicle Price List Printed Successfully");
+                            "Report Printed Successfully");
                 } else {
                     ShowMessageFX.Warning(null, "Computerized Accounting System",
                             "Printing was canceled by the user.");
