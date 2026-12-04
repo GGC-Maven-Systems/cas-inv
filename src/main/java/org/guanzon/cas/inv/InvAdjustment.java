@@ -772,14 +772,6 @@ public class InvAdjustment extends Transaction {
             return poJSON;
         }
 
-        if(!pbWthParent){
-            psApprover = poGRider.getUserID();
-            poJSON = callApproval();
-            if (!isJSONSuccess(poJSON)) {
-                return poJSON;
-            }
-        }
-
         //change status
         poGRider.beginTrans("UPDATE STATUS", "VoidTransaction", SOURCE_CODE, Master().getTransactionNo());
 
