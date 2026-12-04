@@ -1010,6 +1010,13 @@ public class InvAdjustment extends Transaction {
                 if(fbIsSearch) {
                     setCategory(object.getModel().getDescription());
                 } else {
+                    if(checkNotEmpty(Master().getCategoryCode())){
+                        if(!Master().getCategoryCode().equals(object.getModel().getCategoryId())){
+                            paDetail.clear();
+                            paSerial.clear();
+                        }
+                    }
+                    
                     Master().setCategoryCode(object.getModel().getCategoryId());
                 }
             }
