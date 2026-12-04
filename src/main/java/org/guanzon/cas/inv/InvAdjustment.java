@@ -1705,12 +1705,14 @@ public class InvAdjustment extends Transaction {
                 JSONArray jsondetails = new JSONArray();
                 JSONObject jsondetail = new JSONObject();
                 for (int lnCtr = 0; lnCtr <= Detail().size() - 1; lnCtr++){
-                    jsondetail = new JSONObject();
-                    for (int lnCol = 1; lnCol <= Detail(lnCtr).getColumnCount(); lnCol++){
-                        System.out.println(Detail(lnCtr).getColumn(lnCol) + " ->> " + Detail(lnCtr).getValue(lnCol));
-                        jsondetail.put(Detail(lnCtr).getColumn(lnCol),  Detail(lnCtr).getValue(lnCol));
+                    if(Detail(lnCtr).isReverse()){
+                        jsondetail = new JSONObject();
+                        for (int lnCol = 1; lnCol <= Detail(lnCtr).getColumnCount(); lnCol++){
+                            System.out.println(Detail(lnCtr).getColumn(lnCol) + " ->> " + Detail(lnCtr).getValue(lnCol));
+                            jsondetail.put(Detail(lnCtr).getColumn(lnCol),  Detail(lnCtr).getValue(lnCol));
+                        }
+                        jsondetails.add(jsondetail);
                     }
-                    jsondetails.add(jsondetail);
                 }
 
                 jsondetail = new JSONObject();
