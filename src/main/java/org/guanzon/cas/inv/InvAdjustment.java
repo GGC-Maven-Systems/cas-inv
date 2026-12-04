@@ -1084,6 +1084,11 @@ public class InvAdjustment extends Transaction {
     }
     public JSONObject validateDebit(Double fdblDebitQty, int fnRow){
         poJSON = new JSONObject();
+        if(fdblDebitQty <= 0.00){
+            poJSON = setJSON("success", "success");
+            poJSON.put("row", fnRow);
+            return poJSON;
+        }
         
         if(Detail(fnRow).isSerialized()){
             if (fdblDebitQty != null && fdblDebitQty != Math.floor(fdblDebitQty)) {
@@ -1100,6 +1105,12 @@ public class InvAdjustment extends Transaction {
     
     public JSONObject validateCredit(Double fdblCreditQty, int fnRow){
         poJSON = new JSONObject();
+        
+        if(fdblCreditQty <= 0.00){
+            poJSON = setJSON("success", "success");
+            poJSON.put("row", fnRow);
+            return poJSON;
+        }
         
         if(Detail(fnRow).isSerialized()){
             if (fdblCreditQty != null && fdblCreditQty != Math.floor(fdblCreditQty)) {
