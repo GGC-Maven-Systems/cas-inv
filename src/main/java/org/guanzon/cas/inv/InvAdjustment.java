@@ -1045,9 +1045,9 @@ public class InvAdjustment extends Transaction {
         poJSON = ShowDialogFX.Browse(poGRider,
                 lsSQL,
                 value,
-                "Barcode»Description»Brand»Model»Variant»Color",
-                "sBarCodex»sDescript»sBrandNme»sModelNme»sVrntName»sColorNme",
-                "b.sBarCodex»b.sDescript»IFNULL(c.sDescript, '')»IFNULL(d.sDescript, '')»IFNULL(f.sDescript, '')»IFNULL(e.sDescript, '')",
+                "Barcode»Description»QOH»Brand»Model»Variant»Color",
+                "sBarCodex»sDescript»nQtyOnHnd»sBrandNme»sModelNme»sVrntName»sColorNme",
+                "b.sBarCodex»b.sDescript»a.nQtyOnHnd»IFNULL(c.sDescript, '')»IFNULL(d.sDescript, '')»IFNULL(f.sDescript, '')»IFNULL(e.sDescript, '')",
                 byCode ? 0 : 1);
 
         if (poJSON != null) {
