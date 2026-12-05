@@ -271,7 +271,7 @@ public class InvMaster extends Parameter {
             lsSQL = MiscUtil.addCondition(lsSQL, "a.sBrandIDx = " + SQLUtil.toSQL(brandId));
         }
 
-        poJSON = ShowDialogFX.Search(poGRider,
+         poJSON = ShowDialogFX.Search(poGRider,
                 lsSQL,
                 value,
                 "Barcode»Description»Brand»Model»UOM»QOH",

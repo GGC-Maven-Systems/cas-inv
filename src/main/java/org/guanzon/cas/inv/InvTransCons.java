@@ -4,6 +4,8 @@
  */
 package org.guanzon.cas.inv;
 
+import static org.guanzon.cas.inv.warehouse.status.DeliveryIssuanceType.DELIVERY;
+
 /**
  *
  * @author Administrator
