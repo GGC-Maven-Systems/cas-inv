@@ -1179,11 +1179,14 @@ public class InvAdjustment extends Transaction {
         if(Detail(lnDetailRow).getCreditQuantity() > 0.00){ //only serials currently assigned to a branch can be selected
             //Serial not assigned in the current branch
             lsSQL = lsSQL + " AND a.sBranchCd = " + SQLUtil.toSQL(Master().getBranchCode())
-                        + " AND a.cLocation = " + SQLUtil.toSQL(Logical.YES); //current location in the branch
+                        + " AND a.cLocation = " + SQLUtil.toSQL("1"); //current location in the branch
         } else { //only serials NOT currently assigned to the logged-in branch can be selected.
             //Serial assigned in the current branch
             lsSQL = lsSQL + " AND a.sBranchCd != " + SQLUtil.toSQL(Master().getBranchCode())
-//                        + " AND a.cLocation != " + SQLUtil.toSQL("3") //not yet sold to customer
+                        + " AND ( a.cLocation = " + SQLUtil.toSQL("2") //on supplier
+                        + " OR a.cLocation = " + SQLUtil.toSQL("3") //sold to customer
+                        + " OR a.cLocation = " + SQLUtil.toSQL("4") //on transit
+                        + " ) "
                         ; 
         }
         
