@@ -1727,18 +1727,47 @@ public class InvAdjustment extends Transaction {
                 tbj.setData(jsondetail);
                 jsonmaster = tbj.processRequest();
                 int lnRow = 0;
+                Double ldblCredit = 0.00;
+                Double ldblDebit = 0.00;
                 if(jsonmaster.get("result").toString().equalsIgnoreCase("success")){
                     List<TBJEntry> xlist = tbj.getJournalEntries();
                     for (TBJEntry xlist1 : xlist) {
                         System.out.println("Account:" + xlist1.getAccount() );
                         System.out.println("Debit:" + xlist1.getDebit());
                         System.out.println("Credit:" + xlist1.getCredit());
-                        lnRow = loJournal.getDetailCount()-1;
+                        
+                        if(ldblCredit <= 0.00){
+                            ldblCredit = xlist1.getCredit();
+                        }
+                        
+                        if(ldblDebit <= 0.00){
+                            ldblDebit = xlist1.getDebit();
+                        }
+                        
+                        //Check Existing account code
+                        boolean lbExist = false;
+                        for(int lnCtr =0;lnCtr < loJournal.getDetailCount();lnCtr++){
+                            if(loJournal.Detail(lnCtr).getAccountCode() != null && !"".equals(loJournal.Detail(lnCtr).getAccountCode())){
+                                if(loJournal.Detail(lnCtr).getAccountCode().equals(xlist1.getAccount())){
+                                    ldblCredit = ldblCredit + xlist1.getCredit();
+                                    ldblDebit = ldblDebit + xlist1.getDebit();
+                                    lbExist = true;
+                                    lnRow = lnCtr;
+                                    break;
+                                }
+                            }
+                        }
+                        
+                        if(!lbExist){
+                            lnRow = loJournal.getDetailCount()-1;
+                            loJournal.AddDetail();
+                        }
+//                        lnRow = loJournal.getDetailCount()-1;
                         loJournal.Detail(lnRow).setForMonthOf(SQLUtil.toDate(xsDateShort(ldServerDate), SQLUtil.FORMAT_SHORT_DATE));
                         loJournal.Detail(lnRow).setAccountCode(xlist1.getAccount());
-                        loJournal.Detail(lnRow).setCreditAmount(xlist1.getCredit());
-                        loJournal.Detail(lnRow).setDebitAmount(xlist1.getDebit());
-                        loJournal.AddDetail();
+                        loJournal.Detail(lnRow).setCreditAmount(ldblCredit);
+                        loJournal.Detail(lnRow).setDebitAmount(ldblDebit);
+//                        loJournal.AddDetail();
                     }
                 } else {
                     System.out.println(jsonmaster.toJSONString());
