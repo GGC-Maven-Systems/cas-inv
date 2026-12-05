@@ -1,0 +1,101 @@
+/*
+
+SQLyog Ultimate v8.55 
+MySQL - 5.7.44-log : Database - gcasys_dbf
+
+*********************************************************************
+
+*/
+
+
+
+/*!40101 SET NAMES utf8 */;
+
+
+
+/*!40101 SET SQL_MODE=''*/;
+
+
+
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+/*Table structure for table `branch_others` */
+
+
+
+DROP TABLE IF EXISTS `branch_others`;
+
+
+
+CREATE TABLE `branch_others` (
+  `sBranchCD` CHAR(4) NOT NULL,
+  `xBranchCD` CHAR(4) DEFAULT NULL,
+  `tBranchCD` VARCHAR(4) DEFAULT NULL,
+  `sAreaCode` CHAR(4) DEFAULT NULL,
+  `sClustrID` CHAR(8) DEFAULT NULL,
+  `dOpenedxx` DATE DEFAULT NULL,
+  `cDivision` CHAR(1) DEFAULT NULL,
+  `cShopType` CHAR(1) DEFAULT NULL,
+  `sDealerCd` VARCHAR(7) DEFAULT NULL,
+  `sBrandIDx` VARCHAR(7) DEFAULT NULL,
+  `cAccredtd` CHAR(1) DEFAULT NULL,
+  `sSuppCode` VARCHAR(10) DEFAULT NULL,
+  `sRegionID` VARCHAR(2) DEFAULT '',
+  `nSuppDsc1` DECIMAL(5,2) DEFAULT NULL,
+  `sPyClustr` VARCHAR(2) DEFAULT NULL,
+  `sPayBankx` VARCHAR(12) DEFAULT NULL,
+  `dPayrollx` DATE DEFAULT NULL,
+  `dSalesInv` DATE DEFAULT NULL,
+  `dReceiptx` DATE DEFAULT NULL,
+  `sSalesInv` VARCHAR(7) DEFAULT NULL,
+  `sReceiptx` VARCHAR(7) DEFAULT NULL,
+  `sLenderOR` VARCHAR(8) DEFAULT NULL,
+  `dLenderOR` DATE DEFAULT NULL,
+  `sHostName` VARCHAR(100) DEFAULT NULL,
+  `sHostIPAd` VARCHAR(15) DEFAULT NULL,
+  `sSlvIPAdd` VARCHAR(100) DEFAULT NULL,
+  `sUserName` VARCHAR(100) DEFAULT NULL,
+  `sPassword` VARCHAR(100) DEFAULT NULL,
+  `sDBHostNm` VARCHAR(100) DEFAULT NULL,
+  `sDBIPAddr` VARCHAR(100) DEFAULT NULL,
+  `dRenovatd` DATE DEFAULT NULL,
+  `dCntrtBeg` DATE DEFAULT NULL,
+  `dCntrtEnd` DATE DEFAULT NULL,
+  `nRentlBeg` DECIMAL(8,2) DEFAULT NULL,
+  `nRentlCur` DECIMAL(8,2) DEFAULT NULL,
+  `nMCCapcty` SMALLINT(6) DEFAULT '0',
+  `cRealTime` CHAR(1) DEFAULT NULL,
+  `dIssuedSI` DATE DEFAULT NULL,
+  `cAllowQMx` CHAR(1) DEFAULT '1',
+  `dCRInvBeg` DATE DEFAULT NULL,
+  `dOpenD2Dx` DATE DEFAULT NULL,
+  `sHAssgnID` VARCHAR(12) DEFAULT NULL,
+  `sSAssgnID` VARCHAR(12) DEFAULT NULL,
+  `sCAssgnID` VARCHAR(12) DEFAULT NULL,
+  `cAllowRbt` CHAR(1) DEFAULT '0',
+  `cAllowGwy` CHAR(1) DEFAULT '0',
+  `cPayDivCd` CHAR(1) DEFAULT '0',
+  `cPromoDiv` CHAR(1) DEFAULT '0',
+  `cPOSStart` CHAR(1) DEFAULT '0',
+  `nMaxRebte` DECIMAL(8,2) DEFAULT NULL,
+  `dUnEncode` DATE DEFAULT NULL,
+  `sTimeOpen` TIME DEFAULT NULL,
+  `sOpenRcpt` VARCHAR(12) DEFAULT NULL,
+  `sModified` CHAR(8) DEFAULT NULL,
+  `dModified` DATE DEFAULT NULL,
+  `dTimeStmp` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`sBranchCD`)
+) ENGINE=INNODB DEFAULT CHARSET=latin1;
+
+
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
