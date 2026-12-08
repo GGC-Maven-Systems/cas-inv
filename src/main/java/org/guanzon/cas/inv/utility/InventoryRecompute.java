@@ -188,14 +188,14 @@ public class InventoryRecompute {
             loRes.pnMaxLdg = loRS.getInt("nMaxLdgr");
             loRes.pnRowCnt = loRS.getInt("nRowCnt");
             loRes.pnCalcQty = (pbIncludeBegQty ? loRes.pnBegQty : 0) + loRes.pnLedgerIn - loRes.pnLedgerOut;
-            //no ledger rows = zero on hand; otherwise beginning qty + in - out
-            if (loRes.pnRowCnt == 0) {
-                loRes.pnCalcQty = 0;
-            } else {
-                loRes.pnCalcQty = (pbIncludeBegQty ? loRes.pnBegQty : 0)
-                        + loRes.pnLedgerIn - loRes.pnLedgerOut;
-            }
-            
+//            //no ledger rows = zero on hand; otherwise beginning qty + in - out
+//            if (loRes.pnRowCnt == 0) {
+//                loRes.pnCalcQty = 0;
+//            } else {
+//                loRes.pnCalcQty = (pbIncludeBegQty ? loRes.pnBegQty : 0)
+//                        + loRes.pnLedgerIn - loRes.pnLedgerOut;
+//            }
+//            
             loRes.buildFlags();
             paResult.add(loRes);
 
