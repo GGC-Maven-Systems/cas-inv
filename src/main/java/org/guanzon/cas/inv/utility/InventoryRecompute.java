@@ -129,39 +129,42 @@ public class InventoryRecompute {
         return loSQL.toString();
     }
 
-    /** Loads Inv_Master next to the Inv_Ledger totals and computes the new values. Writes nothing. */
+    /**
+     * Loads Inv_Master next to the Inv_Ledger totals and computes the new
+     * values. Writes nothing.
+     */
     private void load() throws SQLException, GuanzonException {
         paResult.clear();
 
-        String lsLedger = "SELECT sBranchCd, sStockIDx, sIndstCdx, cConditnx" +
-                               ", SUM(nQtyInxxx) nQtyInxx" +
-                               ", SUM(nQtyOutxx) nQtyOutx" +
-                               ", SUM(nQtyOrder) nQtyOrdr" +
-                               ", SUM(nQtyIssue) nQtyIssu" +
-                               ", MAX(nLedgerNo) nMaxLdgr" +
-                               ", COUNT(*) nRowCnt" +
-                          " FROM Inv_Ledger" +
-                          " WHERE sBranchCd = " + SQLUtil.toSQL(psBranchCD) +
-                            filters("") +
-                          " GROUP BY sBranchCd, sStockIDx, sIndstCdx, cConditnx";
+        String lsLedger = "SELECT sBranchCd, sStockIDx, sIndstCdx, cConditnx"
+                + ", SUM(nQtyInxxx) nQtyInxx"
+                + ", SUM(nQtyOutxx) nQtyOutx"
+                + ", SUM(nQtyOrder) nQtyOrdr"
+                + ", SUM(nQtyIssue) nQtyIssu"
+                + ", MAX(nLedgerNo) nMaxLdgr"
+                + ", COUNT(*) nRowCnt"
+                + " FROM Inv_Ledger"
+                + " WHERE sBranchCd = " + SQLUtil.toSQL(psBranchCD)
+                + filters("")
+                + " GROUP BY sBranchCd, sStockIDx, sIndstCdx, cConditnx";
 
-        String lsSQL = "SELECT a.sBranchCd, a.sStockIDx, a.sIndstCdx, a.cConditnx, a.sWHouseID" +
-                            ", a.nBegQtyxx, a.nQtyOnHnd, a.nBackOrdr, a.nResvOrdr, a.nLedgerNo" +
-                            ", IFNULL(b.nQtyInxx, 0) nQtyInxx" +
-                            ", IFNULL(b.nQtyOutx, 0) nQtyOutx" +
-                            ", IFNULL(b.nQtyOrdr, 0) nQtyOrdr" +
-                            ", IFNULL(b.nQtyIssu, 0) nQtyIssu" +
-                            ", IFNULL(b.nMaxLdgr, 0) nMaxLdgr" +
-                            ", IFNULL(b.nRowCnt, 0) nRowCnt" +
-                       " FROM Inv_Master a" +
-                          " LEFT JOIN (" + lsLedger + ") b" +
-                                " ON a.sBranchCd = b.sBranchCd" +
-                               " AND a.sStockIDx = b.sStockIDx" +
-                               " AND a.sIndstCdx = b.sIndstCdx" +
-                               " AND a.cConditnx = b.cConditnx" +
-                       " WHERE a.sBranchCd = " + SQLUtil.toSQL(psBranchCD) +
-                         filters("a") +
-                       " ORDER BY a.sStockIDx, a.cConditnx";
+        String lsSQL = "SELECT a.sBranchCd, a.sStockIDx, a.sIndstCdx, a.cConditnx, a.sWHouseID"
+                + ", a.nBegQtyxx, a.nQtyOnHnd, a.nBackOrdr, a.nResvOrdr, a.nLedgerNo"
+                + ", IFNULL(b.nQtyInxx, 0) nQtyInxx"
+                + ", IFNULL(b.nQtyOutx, 0) nQtyOutx"
+                + ", IFNULL(b.nQtyOrdr, 0) nQtyOrdr"
+                + ", IFNULL(b.nQtyIssu, 0) nQtyIssu"
+                + ", IFNULL(b.nMaxLdgr, 0) nMaxLdgr"
+                + ", IFNULL(b.nRowCnt, 0) nRowCnt"
+                + " FROM Inv_Master a"
+                + " LEFT JOIN (" + lsLedger + ") b"
+                + " ON a.sBranchCd = b.sBranchCd"
+                + " AND a.sStockIDx = b.sStockIDx"
+                + " AND a.sIndstCdx = b.sIndstCdx"
+                + " AND a.cConditnx = b.cConditnx"
+                + " WHERE a.sBranchCd = " + SQLUtil.toSQL(psBranchCD)
+                + filters("a")
+                + " ORDER BY a.sStockIDx, a.cConditnx";
 
         System.out.println("Recompute Query : " + lsSQL);
         ResultSet loRS = poDriver.executeQuery(lsSQL);
@@ -185,8 +188,17 @@ public class InventoryRecompute {
             loRes.pnMaxLdg = loRS.getInt("nMaxLdgr");
             loRes.pnRowCnt = loRS.getInt("nRowCnt");
             loRes.pnCalcQty = (pbIncludeBegQty ? loRes.pnBegQty : 0) + loRes.pnLedgerIn - loRes.pnLedgerOut;
+            //no ledger rows = zero on hand; otherwise beginning qty + in - out
+            if (loRes.pnRowCnt == 0) {
+                loRes.pnCalcQty = 0;
+            } else {
+                loRes.pnCalcQty = (pbIncludeBegQty ? loRes.pnBegQty : 0)
+                        + loRes.pnLedgerIn - loRes.pnLedgerOut;
+            }
+            
             loRes.buildFlags();
             paResult.add(loRes);
+
         }
     }
 
