@@ -270,7 +270,7 @@ public class InventoryTransaction {
                 //If item is not existing and transaction type is not accept delivery, throw an error
                 //mac 2026.05.27 include purchase receiving transaction type
                 if(!(InvTransCons.BRANCH_TRANSFER_ACCEPTANCE + "»" +
-                        + InvTransCons.PURCHASE_ORDER+ "»"
+                         InvTransCons.PURCHASE_ORDER+ "»" +
                         InvTransCons.PURCHASE_RECEIVING  + "»" +
                         InvTransCons.PURCHASE_ORDER_CANCELLATION  + "»" +
                         InvTransCons.INVENTORY_ADJUSTMENT + "»" +
